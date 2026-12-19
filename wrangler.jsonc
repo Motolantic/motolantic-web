@@ -1,0 +1,3 @@
+name: "motolantic-web"
+compatibility_date: "2026-10-21"
+assets: { directory: "./out" }
