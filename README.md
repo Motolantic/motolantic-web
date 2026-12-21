@@ -86,7 +86,7 @@ This repository currently contains an early **static web prototype**, not a full
 | Icons | Lucide React |
 | Motion | GSAP 3 + ScrollTrigger + @gsap/react |
 | Static hosting target | Cloudflare Workers Static Assets |
-| Performance component | Vercel Speed Insights |
+| Performance telemetry | No client-side analytics SDK is currently bundled |
 
 ## Motion System
 
