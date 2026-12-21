@@ -19,7 +19,7 @@ const ROLE_LABELS: { id: UserRole; label: string }[] = [
 
 export default function Navbar({ activeRole, onSelectRole }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-50 bg-motolantic-navy/95 backdrop-blur-md border-b border-slate-800 text-white">
+    <header data-motion="nav" className="sticky top-0 z-50 bg-motolantic-navy/95 backdrop-blur-md border-b border-slate-800 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between py-3.5 gap-4">
           <a href="#top" className="focus:outline-none">

@@ -84,8 +84,13 @@ This repository currently contains an early **static web prototype**, not a full
 | Language | TypeScript |
 | Styling | Tailwind CSS |
 | Icons | Lucide React |
+| Motion | GSAP 3 + ScrollTrigger + @gsap/react |
 | Static hosting target | Cloudflare Workers Static Assets |
 | Performance component | Vercel Speed Insights |
+
+## Motion System
+
+The home page uses GSAP for restrained entrance, scroll-reveal, and staggered card animations. Motion is progressively enhanced: content remains readable without JavaScript, and animations are disabled when the visitor requests reduced motion. The React integration uses `@gsap/react` so animations and ScrollTrigger instances are cleaned up with the component lifecycle.
 
 ## Architecture Snapshot
 

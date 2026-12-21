@@ -3,7 +3,7 @@ import LogoPrecision from "./LogoPrecision";
 
 export default function Footer() {
   return (
-    <footer className="bg-motolantic-navyDark text-slate-300 border-t border-slate-800">
+    <footer data-motion="reveal" className="bg-motolantic-navyDark text-slate-300 border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 space-y-3">
