@@ -11,6 +11,7 @@ import HeroSearch from "@/components/HeroSearch";
 import OrderLabPrototype from "@/components/OrderLabPrototype";
 import RoleWorkspace from "@/components/RoleWorkspace";
 import Footer from "@/components/Footer";
+import MotionScene from "@/components/MotionScene";
 import { Wrench, ShieldCheck, Layers, CarFront } from "lucide-react";
 
 export default function MotolanticHomePage() {
@@ -28,7 +29,8 @@ export default function MotolanticHomePage() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col">
+    <MotionScene>
+      <div id="top" className="min-h-screen flex flex-col">
       <Navbar activeRole={activeRole} onSelectRole={setActiveRole} />
 
       <main className="flex-grow">
@@ -38,6 +40,7 @@ export default function MotolanticHomePage() {
 
         <section
           id="fokus-kendaraan"
+          data-motion="reveal"
           className="py-16 bg-motolantic-warmWhite border-b border-slate-200"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
@@ -55,10 +58,11 @@ export default function MotolanticHomePage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div data-motion="stagger" className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {PRIORITY_CATEGORIES.map((cat, i) => (
                 <div
                   key={i}
+                  data-motion-item
                   className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2"
                 >
                   <div className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-motolantic-navy text-motolantic-orange">
@@ -77,10 +81,11 @@ export default function MotolanticHomePage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div data-motion="stagger" className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {PRIORITY_VEHICLES.map((v) => (
                 <div
                   key={v.brand}
+                  data-motion-item
                   className="bg-motolantic-navy text-white rounded-2xl p-6 space-y-3"
                 >
                   <div className="flex items-center justify-between">
@@ -110,7 +115,7 @@ export default function MotolanticHomePage() {
 
         <RoleWorkspace activeRole={activeRole} onSelectRole={setActiveRole} />
 
-        <section id="tentang-kami" className="py-16 bg-white">
+        <section id="tentang-kami" data-motion="reveal" className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7 space-y-4">
@@ -213,6 +218,7 @@ export default function MotolanticHomePage() {
       </main>
 
       <Footer />
-    </div>
+      </div>
+    </MotionScene>
   );
 }

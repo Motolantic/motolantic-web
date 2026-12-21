@@ -66,6 +66,7 @@ export default function HeroSearch({ onTriggerOrderLab }: HeroSearchProps) {
   return (
     <section
       id="cari-sparepart"
+      data-motion="hero"
       className="relative bg-gradient-to-b from-motolantic-navyDark via-motolantic-navy to-[#142E49] text-white overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 relative z-10">

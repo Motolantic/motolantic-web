@@ -43,6 +43,7 @@ export default function OrderLabPrototype({
   return (
     <section
       id="simulasi-order"
+      data-motion="reveal"
       className="py-16 bg-motolantic-warmWhite border-b border-slate-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -78,7 +79,7 @@ export default function OrderLabPrototype({
           </div>
         )}
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div data-motion="stagger" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             {
               stage: 1 as const,
@@ -110,6 +111,7 @@ export default function OrderLabPrototype({
             return (
               <button
                 key={item.stage}
+                data-motion-item
                 type="button"
                 onClick={() => setActiveStage(item.stage)}
                 className={`text-left p-4 rounded-xl border transition-all ${
@@ -229,13 +231,14 @@ export default function OrderLabPrototype({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div data-motion="stagger" className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 {MTL_SIM_001_OFFERS.map((offer) => {
                   const calc = calculateDeterministicQuote(offer.costInput);
                   const isSelected = selectedOfferId === offer.id;
                   return (
                     <div
                       key={offer.id}
+                      data-motion-item
                       className={`rounded-2xl border p-5 flex flex-col justify-between transition-all ${
                         isSelected
                           ? "border-2 border-motolantic-orange bg-amber-50/20 shadow-md"
