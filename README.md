@@ -149,9 +149,10 @@ The static export is generated in `out/`.
 
 1. Create a Supabase project and enable email/password authentication.
 2. Add the deployed site URL and `https://your-site.example/account/` to the Supabase project's allowed redirect URLs.
-3. The configured Supabase project URL and publishable key are included as public client defaults, so local and static builds work without extra environment setup. To use a different Supabase project locally, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-4. For GitHub Actions builds, set those names as repository variables under **Settings → Secrets and variables → Actions → Variables** to override the defaults. The build workflow passes them to `next build`.
-5. Restart the development server or rebuild the static site after changing environment variables.
+3. To enable Google sign-in, create a Google OAuth client and add the callback URL shown in Supabase's Google provider settings (typically `https://<project-ref>.supabase.co/auth/v1/callback`) as an authorized redirect URI in Google Cloud. Enable the Google provider in Supabase Auth and enter its client ID and client secret there.
+4. The configured Supabase project URL and publishable key are included as public client defaults, so local and static builds work without extra environment setup. To use a different Supabase project locally, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+5. For GitHub Actions builds, set those names as repository variables under **Settings → Secrets and variables → Actions → Variables** to override the defaults. The build workflow passes them to `next build`.
+6. Restart the development server or rebuild the static site after changing environment variables.
 
 The publishable key and project URL are public client configuration and are embedded in the static client bundle at build time. Never put a service-role or secret key in a `NEXT_PUBLIC_` variable. The account profile stores a display name and phone number in Supabase Auth user metadata. Supabase email-confirmation settings control whether a new account can sign in immediately. This integration provides authentication, not role authorization or customer order storage.
 
