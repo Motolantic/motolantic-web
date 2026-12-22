@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Motolantic | Global Parts. Local Confidence.",
+  title: "Under Maintenance | Motolantic",
   description:
-    "Motolantic membantu bengkel dan pemilik mobil di Indonesia menemukan serta memesan suku cadang lintas negara melalui pemeriksaan kebutuhan, pencarian sumber, dan informasi biaya yang jelas.",
+    "Motolantic sedang dalam pemeliharaan. Profil perusahaan dan identitas usaha tetap tersedia.",
 };
 
 export default function RootLayout({
