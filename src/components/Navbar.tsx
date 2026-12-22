@@ -3,7 +3,7 @@
 import React from "react";
 import LogoPrecision from "./LogoPrecision";
 import { UserRole } from "@/types/motolantic";
-import { ShieldCheck, MessageSquare } from "lucide-react";
+import { ShieldCheck, MessageSquare, UserRound } from "lucide-react";
 
 interface NavbarProps {
   activeRole: UserRole;
@@ -89,6 +89,13 @@ export default function Navbar({ activeRole, onSelectRole }: NavbarProps) {
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>Konsultasi</span>
+            </a>
+            <a
+              href="/account/"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-motolantic-orange text-white hover:bg-motolantic-orangeHover transition-colors"
+            >
+              <UserRound className="w-3.5 h-3.5" />
+              <span>Akun</span>
             </a>
           </div>
         </div>

@@ -20,6 +20,48 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.account-input {
+  display: block;
+  width: 100%;
+  border: 1px solid #d0d5dd;
+  border-radius: 0.75rem;
+  background-color: #fff;
+  padding: 0.75rem 0.875rem;
+  color: #10243a;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.account-input:focus {
+  border-color: #ff6b35;
+  box-shadow: 0 0 0 3px rgb(255 107 53 / 14%);
+}
+
+.account-primary-button {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background-color: #ff6b35;
+  padding: 0.875rem 1rem;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.account-primary-button:hover {
+  background-color: #e85a25;
+}
+
+.account-primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   html,

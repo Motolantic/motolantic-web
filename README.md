@@ -71,7 +71,8 @@ This repository currently contains an early **static web prototype**, not a full
 - Demonstration offers, prices, availability notes, and delivery timelines come from local sample data.
 - The governance endpoint is generated as a static response during the build.
 - The deterministic calculation and permission-checking utilities are application logic demonstrations. They are **not, by themselves, a production authentication or authorization system**.
-- No live supplier inventory, payment processing, customer order database, or production identity system is configured in this repository.
+- Customer account registration, email/password sign-in, email confirmation, password recovery, profile updates, and sign-out are integrated with Supabase Auth. The Supabase project is configured separately and is not included in this repository.
+- No live supplier inventory, payment processing, or customer order database is configured in this repository. Account authentication does not grant staff or administrative permissions; the role selector remains a UI demonstration only.
 
 **Important:** Sample prices, stock states, fitment notes, and delivery estimates must not be treated as live commercial information.
 
@@ -143,6 +144,15 @@ npm run build
 ```
 
 The static export is generated in `out/`.
+
+### Configure account authentication
+
+1. Create a Supabase project and enable email/password authentication.
+2. Add the deployed site URL and `https://your-site.example/account/` to the Supabase project's allowed redirect URLs.
+3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the Supabase project settings. The publishable/anon key is intended for browser use; never put a service-role key in a `NEXT_PUBLIC_` variable.
+4. Restart the development server or rebuild the static site after changing environment variables.
+
+The account profile stores a display name and phone number in Supabase Auth user metadata. Supabase email-confirmation settings control whether a new account can sign in immediately. This integration provides authentication, not role authorization or customer order storage.
 
 ### Cloudflare deployment
 
