@@ -148,8 +148,10 @@ The static export is generated in `out/`.
 ### Configure account authentication
 
 1. Create a Supabase project and enable email/password authentication.
-2. Add the deployed site URL and `https://your-site.example/account/` to the Supabase project's allowed redirect URLs.
-3. To enable Google sign-in, create a Google OAuth client and add the callback URL shown in Supabase's Google provider settings (typically `https://<project-ref>.supabase.co/auth/v1/callback`) as an authorized redirect URI in Google Cloud. Enable the Google provider in Supabase Auth and enter its client ID and client secret there.
+2. Set the Supabase Auth **Site URL** to `https://www.motolantic.site` and add these exact URLs under **Redirect URLs**:
+   - `https://www.motolantic.site/account/`
+   - `http://localhost:3000/account/` (local development)
+3. To enable Google sign-in, create a Google OAuth client and add `https://gxkajuzfazowaktmtrrh.supabase.co/auth/v1/callback` as an authorized redirect URI in Google Cloud. Enable the Google provider in Supabase Auth and enter its client ID and client secret there. Do not put the Google client secret in this repository or in a `NEXT_PUBLIC_` variable.
 4. The configured Supabase project URL and publishable key are included as public client defaults, so local and static builds work without extra environment setup. To use a different Supabase project locally, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 5. For GitHub Actions builds, set those names as repository variables under **Settings → Secrets and variables → Actions → Variables** to override the defaults. The build workflow passes them to `next build`.
 6. Restart the development server or rebuild the static site after changing environment variables.
