@@ -149,10 +149,11 @@ The static export is generated in `out/`.
 
 1. Create a Supabase project and enable email/password authentication.
 2. Add the deployed site URL and `https://your-site.example/account/` to the Supabase project's allowed redirect URLs.
-3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the Supabase project settings. The publishable/anon key is intended for browser use; never put a service-role key in a `NEXT_PUBLIC_` variable.
-4. Restart the development server or rebuild the static site after changing environment variables.
+3. For local development, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the Supabase project settings.
+4. For GitHub Actions builds, set those same names as repository variables under **Settings → Secrets and variables → Actions → Variables**. The build workflow checks that both are present and passes them to `next build`.
+5. Restart the development server or rebuild the static site after changing environment variables.
 
-The account profile stores a display name and phone number in Supabase Auth user metadata. Supabase email-confirmation settings control whether a new account can sign in immediately. This integration provides authentication, not role authorization or customer order storage.
+The publishable/anon key is intended for browser use; never put a service-role key in a `NEXT_PUBLIC_` variable. These public variables are embedded in the static client bundle at build time. The account profile stores a display name and phone number in Supabase Auth user metadata. Supabase email-confirmation settings control whether a new account can sign in immediately. This integration provides authentication, not role authorization or customer order storage.
 
 ### Cloudflare deployment
 

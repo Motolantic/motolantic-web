@@ -1,0 +1,32 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Verify Supabase build configuration
+        run: |
+          test -n "$NEXT_PUBLIC_SUPABASE_URL" || {
+            echo "::error::Set the NEXT_PUBLIC_SUPABASE_URL repository variable."
+            exit 1
+          }
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || {
+            echo "::error::Set the NEXT_PUBLIC_SUPABASE_ANON_KEY repository variable."
+            exit 1
+          }
+      - run: npm run build
