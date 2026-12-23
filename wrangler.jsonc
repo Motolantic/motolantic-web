@@ -1,0 +1,5 @@
+{
+  "name": "motolantic-web",
+  "compatibility_date": "2026-12-23",
+  "assets": { "directory": ".wasp/out/web-app/build", "not_found_handling": "single-page-application" }
+}
