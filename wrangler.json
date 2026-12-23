@@ -1,12 +1,10 @@
 {
   "name": "motolantic-web",
+  "main": ".wasp/out/server/index.js",
   "compatibility_date": "2026-12-23",
-  "preview_urls": false,
-  {
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./.wasp/out/web-app/build",
     "not_found_handling": "single-page-application"
   }
 }
-
-
