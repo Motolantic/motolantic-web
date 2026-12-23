@@ -2,5 +2,9 @@
   "name": "motolantic-web",
   "compatibility_date": "2026-12-23",
   "preview_urls": false,
-  "assets": { "directory": "./out" }
+  {
+  "assets": {
+    "directory": "./.wasp/out/web-app/build"
+  }
 }
+
