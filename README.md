@@ -1,5 +1,3 @@
-<!-- Motolantic repository overview -->
-
 <div align="center">
 
 # MOTOLANTIC
@@ -8,192 +6,181 @@
 
 **Automotive parts discovery and sourcing, shaped by real workshop experience.**
 
-[![Project Status](https://img.shields.io/badge/PROJECT-PROTOTYPE-FF6B35?style=for-the-badge)](#current-implementation)
-[![Next.js](https://img.shields.io/badge/Next.js-14.2-111111?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-18-149ECA?style=for-the-badge&logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=for-the-badge&logo=cloudflare)](https://developers.cloudflare.com/workers/)
-
 [Website](https://www.motolantic.site) · [Repository](https://github.com/Motolantic/motolantic-web)
 
 </div>
 
 ---
 
-## About Motolantic
+Motolantic is an Indonesia-focused automotive parts sourcing platform in
+development. Its product direction combines customer requests, workshop
+expertise, fitment verification, supplier sourcing, and transparent quotations.
+The interface retains the Motolantic brand while the application foundation is
+migrating from a static prototype to a Wasp full-stack application.
 
-Motolantic is an Indonesia-focused automotive technology initiative exploring a better way for workshops and vehicle owners to identify, verify, and source automotive parts, including components that can be difficult to find locally.
+> **Workshop expertise. Global reach.** A rare part should not mean a dead end.
 
-The idea is grounded in practical workshop knowledge and supported by digital tools. The long-term direction is to connect vehicle-part identification, fitment verification, supplier discovery, transparent cost estimates, and order coordination in one platform.
+## Current implementation
 
-> **Workshop expertise. Global reach.**  
-> A rare part should not mean a dead end.
+Wasp is the application specification and orchestrator. It generates and
+coordinates the React client, Node server, authentication integration, and
+Prisma/PostgreSQL data access. Authorization is enforced by server-side
+operations and queries; client-side page visibility is not an authorization
+boundary.
 
-## What This Prototype Explores
+Implemented foundations include:
 
-| Capability | What it demonstrates |
-| --- | --- |
-| **Part discovery** | Search flows starting from a part number, component evidence, or vehicle details. |
-| **Fitment confidence** | Evidence-based fitment labels that distinguish confirmed information from assumptions. |
-| **Cost estimation** | Deterministic cost calculations using explicit input values rather than AI-generated totals. |
-| **Role-based workspaces** | Early interface concepts for customers, operations staff, technicians, and the owner. |
-| **Operational governance** | A demonstration of permission rules and AI-agent boundaries. |
+- Wasp email/password authentication with email verification, password reset,
+  active-account checks, and an environment-controlled initial owner bootstrap.
+- Database-backed roles and statuses for customers, technicians, operations,
+  owners, and administrators, with ownership checks and audit events for
+  sensitive/denied operations.
+- Customer profiles, vehicle records, part requests, request status history,
+  assigned fitment reviews, supplier/offer records, and owner-reviewed quotes.
+- Integer minor-unit quote calculations with configurable, versioned business
+  settings. Quotes are explicitly estimates; accepting one does not initiate
+  payment or procurement.
+- The branded landing page and separate customer, technician, operations,
+  owner, and administrator workspaces.
 
-### Fitment labels
+This is **not a complete or production-ready P0 implementation**. Component
+photo storage/upload is not implemented (photo submissions are rejected),
+workshop membership workflows are not operational, and suppliers/offers are not
+exposed to customers. There is no live supplier inventory, payment processing,
+order fulfillment, production database, deployment setup, rate limiting, or
+production storage integration. Email verification and password recovery
+require an SMTP provider outside local development. Do not treat any prototype
+sample data as live inventory, compatibility, price, or delivery information.
 
-Motolantic's product concept avoids invented compatibility scores. It uses three plain-language states:
-
-- **Confirmed by evidence**
-- **Potential match — further verification required**
-- **Unable to determine**
-
-A visual resemblance or an incomplete catalog entry must never be presented as proof that a part fits.
-
-## Operating Principles
-
-<div align="center">
-
-| 🔎 Evidence first | 🧮 Deterministic costs | 🛡️ Human accountability |
-| --- | --- | --- |
-| Separate verified facts from assumptions. | The application code performs calculations. | AI may assist, but approval-sensitive actions remain under human control. |
-
-</div>
-
-The guiding rule is:
-
-**AI recommends. Code calculates. Records keep the history.**
-
-## Current Implementation
-
-This repository currently contains an early **static web prototype**, not a fully operational ordering platform.
-
-- The interface is built with Next.js and exported as static files.
-- Demonstration offers, prices, availability notes, and delivery timelines come from local sample data.
-- The governance endpoint is generated as a static response during the build.
-- The deterministic calculation and permission-checking utilities are application logic demonstrations. They are **not, by themselves, a production authentication or authorization system**.
-- Customer account registration, email/password sign-in, email confirmation, password recovery, profile updates, and sign-out are integrated with Supabase Auth. The Supabase project is configured separately and is not included in this repository.
-- No live supplier inventory, payment processing, or customer order database is configured in this repository. Account authentication does not grant staff or administrative permissions; the role selector remains a UI demonstration only.
-
-**Important:** Sample prices, stock states, fitment notes, and delivery estimates must not be treated as live commercial information.
-
-## Technology
-
-| Layer | Current technology |
-| --- | --- |
-| Framework | Next.js 14 |
-| UI | React 18 |
-| Language | TypeScript |
-| Styling | Tailwind CSS |
-| Icons | Lucide React |
-| Motion | GSAP 3 + ScrollTrigger + @gsap/react |
-| Static hosting target | Cloudflare Workers Static Assets |
-| Performance telemetry | No client-side analytics SDK is currently bundled |
-
-## Motion System
-
-The home page uses GSAP for restrained entrance, scroll-reveal, and staggered card animations. Motion is progressively enhanced: content remains readable without JavaScript, and animations are disabled when the visitor requests reduced motion. The React integration uses `@gsap/react` so animations and ScrollTrigger instances are cleaned up with the component lifecycle.
-
-## Architecture Snapshot
+## Architecture
 
 ```text
-Visitor
-  │
-  ▼
-Next.js application
-  │
-  ├── Part discovery interface
-  ├── Order and quote demonstration
-  ├── Role-based workspace concepts
-  └── Static governance response
-  │
-  ▼
-Static export (out/)
-  │
-  ▼
-Cloudflare Workers Static Assets
+Browser
+  └── Wasp-generated React SPA
+        └── Wasp-generated Node/Express server
+              ├── Wasp authentication and server operations/queries
+              └── Prisma ── PostgreSQL
 ```
 
-The current build uses `output: "export"` in `next.config.mjs`. Next.js generates the static site in `out/`, which is the asset directory referenced by the Wrangler configuration.
+Wasp owns the application specification in `main.wasp.ts`. The database schema
+is in `schema.prisma`; tracked migrations are in `migrations/`. The server
+authorization rules live in `src/server/permissions.ts`, and business
+operations and queries are in `src/server/operations.ts` and
+`src/server/queries.ts`. The UI is not a trusted source for roles, ownership,
+prices, or status transitions.
 
-## Getting Started
+The old Wrangler files targeted the previous Next.js static export and have
+been removed. Production deployment is intentionally unconfigured: the Wasp
+Node server and the generated client must be deployed compatibly, and no
+production hosting provider or database has been selected.
 
-### Requirements
+## Requirements
 
-- Node.js 20 or later
+- Node.js 24.22.1 or later
 - npm
-- Git
+- Wasp CLI 0.26.2
+- Docker for Wasp's local PostgreSQL database, or a separately managed
+  PostgreSQL database
 
-### Install dependencies
+Install the matching CLI:
 
 ```bash
+npm install --global @wasp.sh/wasp-cli@0.26.2
+```
+
+## Local development
+
+Install Wasp's generated SDK dependencies, install the locked application
+dependencies, and start Wasp's local database:
+
+```bash
+wasp install
 npm ci
+wasp start db
 ```
 
-### Run the development server
+For a fresh clone, run `wasp install` once before `npm ci`: Wasp generates its
+local SDK package under `.wasp/`, which is intentionally not committed.
+
+In another terminal, start the application:
 
 ```bash
-npm run dev
+wasp start
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Wasp applies the development database schema as needed. For explicit migration
+work, use `wasp db migrate-dev --name <migration-name>`. Open the URL printed by
+Wasp in the terminal.
 
-### Create a production build
+The application currently configures SMTP, so the server validates
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, and `SMTP_PASSWORD` at startup,
+including in local development. Use a local SMTP capture service for local
+testing; alternatively, change the Wasp email provider to `Dummy` during
+development only. Wasp logs Dummy emails to the console and does not allow that
+provider in production. To connect a separately managed database, set
+`DATABASE_URL` in the environment running Wasp. Never commit credentials.
+
+Run focused tests and production checks with:
 
 ```bash
-npm run build
+npm test
+wasp compile
+wasp build
+REACT_APP_API_URL=http://localhost:3001 npx vite build --config vite.config.ts
 ```
 
-The static export is generated in `out/`.
+The client bundle is generated under `.wasp/out/web-app/build/`. Set
+`REACT_APP_API_URL` to the actual Wasp server URL for a deployable client build;
+the localhost value above is only for local validation.
 
-### Configure account authentication
+## Authentication and onboarding
 
-1. Create a Supabase project and enable email/password authentication.
-2. Set the Supabase Auth **Site URL** to `https://www.motolantic.site` and add these exact URLs under **Redirect URLs**:
-   - `https://www.motolantic.site/account/`
-   - `http://localhost:3000/account/` (local development)
-3. To enable Google sign-in, create a Google OAuth client and add `https://gxkajuzfazowaktmtrrh.supabase.co/auth/v1/callback` as an authorized redirect URI in Google Cloud. Enable the Google provider in Supabase Auth and enter its client ID and client secret there. Do not put the Google client secret in this repository or in a `NEXT_PUBLIC_` variable.
-4. The configured Supabase project URL and publishable key are included as public client defaults, so local and static builds work without extra environment setup. To use a different Supabase project locally, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-5. For GitHub Actions builds, set those names as repository variables under **Settings → Secrets and variables → Actions → Variables** to override the defaults. The build workflow passes them to `next build`.
-6. Restart the development server or rebuild the static site after changing environment variables.
+Wasp provides email/password signup, login, verification, and password reset.
+Configure SMTP in every environment using the provider's environment variables
+documented in `.env.server.example`.
 
-The publishable key and project URL are public client configuration and are embedded in the static client bundle at build time. Never put a service-role or secret key in a `NEXT_PUBLIC_` variable. The account profile stores a display name and phone number in Supabase Auth user metadata. Supabase email-confirmation settings control whether a new account can sign in immediately. This integration provides authentication, not role authorization or customer order storage.
+The first owner is assigned only after the configured email address completes
+email verification. Set `MOTOLANTIC_INITIAL_OWNER_EMAIL` as a server-only
+environment variable for initial onboarding. After the owner account is
+created, remove the variable. Do not grant roles by editing client state or
+user-supplied profile fields.
 
-### Cloudflare deployment
+## Data, workflows, and limitations
 
-The repository currently contains both `wrangler.toml` and `wrangler.jsonc`. Their settings are not yet fully aligned. **Do not deploy until the team has selected one canonical Wrangler configuration and reconciled the differences.** This avoids an unexpected change to Worker settings during a deployment.
+- Customers can manage their profiles and vehicles, submit requests, and
+  respond to published estimates.
+- Technicians can review assigned requests and record evidence-based fitment
+  outcomes; an unverified fitment is not represented as confirmed.
+- Operations can manage the request queue, sourcing records, and supplier
+  offers, then prepare estimates.
+- Owners review and publish estimates and manage business configuration.
+- Administrators manage eligible accounts but cannot grant owner-only roles or
+  edit business configuration.
+- Customer request and quote queries are scoped to the authenticated owner.
+  Staff access and state changes are checked against the database on the
+  server.
+- Quote arithmetic uses integer cents and snapshots the exchange rate, service
+  fee, and configuration version. It is an estimate, not a payment or
+  procurement commitment.
 
-Cloudflare's current recommended approach for new static projects is Workers Static Assets. See the official [Static Assets documentation](https://developers.cloudflare.com/workers/static-assets/) and [Wrangler configuration guide](https://developers.cloudflare.com/workers/wrangler/configuration/).
+Known gaps include secure attachment storage and download authorization,
+operational workshop organizations/memberships, customer-visible sourcing
+offers, production email setup, rate limiting, and end-to-end testing against
+real supplier and fulfillment integrations. These gaps must be addressed
+before commercial use.
 
-## Repository Structure
+## Project structure
 
 ```text
-motolantic-web/
-├── src/
-│   ├── app/             # Next.js routes, layout, and global styles
-│   ├── components/      # User interface components
-│   ├── data/            # Demonstration and reference data
-│   ├── lib/             # Deterministic business logic
-│   └── types/           # Shared TypeScript types
-├── next.config.mjs      # Next.js static export configuration
-├── package.json         # Project scripts and dependencies
-├── tailwind.config.ts   # Brand colors and styling tokens
-├── wrangler.jsonc       # Wrangler configuration (reconciliation pending)
-└── wrangler.toml        # Wrangler configuration (reconciliation pending)
+main.wasp.ts             Wasp app, auth, routes, operations, and queries
+schema.prisma            PostgreSQL data model
+migrations/              Tracked Prisma migrations
+src/server/              Auth hooks, permissions, operations, and queries
+src/pages/                Customer and staff workspaces
+src/auth/                 Wasp authentication pages
+src/pages/LandingPage.tsx Branded public landing page
 ```
 
-## Project Direction
-
-Motolantic is being developed in stages. The immediate priority is to make the product foundation reliable: clear part-identification flows, evidence-based fitment checks, transparent cost logic, secure role boundaries, and an operational model that can be tested before commercial expansion.
-
-Features should be described as operational only after their integrations, data sources, permissions, and end-to-end workflows have been implemented and verified.
-
----
-
-<div align="center">
-
-**MOTOLANTIC**  
-*Workshop expertise. Global reach.*
-
-<sub>Built with care in Indonesia.</sub>
-
-</div>
+Motolantic follows three product principles: separate evidence from
+assumptions, calculate prices deterministically in application code, and keep
+people accountable for approval-sensitive actions.

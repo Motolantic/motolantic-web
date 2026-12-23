@@ -22,9 +22,23 @@ export default function MotolanticHomePage() {
             <a href="#top" aria-label="Motolantic beranda">
               <LogoPrecision variant="light" showTagline />
             </a>
-            <div className="hidden items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-200 sm:flex">
-              <span className="maintenance-status-dot" aria-hidden="true" />
-              Pemeliharaan Aktif
+            <div className="flex items-center gap-3">
+              <a
+                href="/login"
+                className="rounded-lg px-3 py-2 text-sm font-bold text-white hover:bg-white/10"
+              >
+                Masuk
+              </a>
+              <a
+                href="/signup"
+                className="rounded-lg bg-motolantic-orange px-3 py-2 text-sm font-bold text-white hover:bg-orange-600"
+              >
+                Buat akun
+              </a>
+              <div className="hidden items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-200 lg:flex">
+                <span className="maintenance-status-dot" aria-hidden="true" />
+                Pemeliharaan Aktif
+              </div>
             </div>
           </div>
         </header>
