@@ -1,0 +1,403 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  CUSTOMER
+  WORKSHOP_MEMBER
+  OPERATIONS
+  TECHNICIAN
+  OWNER
+  ADMINISTRATOR
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum CustomerType {
+  INDIVIDUAL
+  WORKSHOP
+}
+
+enum ContactPreference {
+  EMAIL
+  PHONE
+}
+
+enum WorkshopStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum WorkshopMembershipRole {
+  OWNER
+  MANAGER
+  MEMBER
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum SearchEntryMethod {
+  PART_NUMBER
+  COMPONENT_PHOTO
+  VEHICLE_DATA
+}
+
+enum ComponentCondition {
+  NEW
+  USED
+  EITHER
+}
+
+enum PartRequestStatus {
+  DRAFT
+  SUBMITTED
+  NEEDS_MORE_INFORMATION
+  UNDER_REVIEW
+  TECHNICAL_VERIFICATION
+  SOURCING
+  OFFERS_AVAILABLE
+  QUOTE_PREPARATION
+  QUOTE_READY
+  CUSTOMER_ACCEPTED
+  CUSTOMER_DECLINED
+  CLOSED
+  CANCELLED
+}
+
+enum ReviewStatus {
+  CONFIRMED_BY_EVIDENCE
+  POTENTIAL_MATCH
+  UNABLE_TO_DETERMINE
+}
+
+enum AttachmentValidationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum SupplierVerificationStatus {
+  UNVERIFIED
+  UNDER_REVIEW
+  VERIFIED
+  SUSPENDED
+}
+
+enum SupplierAvailabilityStatus {
+  NOT_CHECKED
+  INQUIRY_SENT
+  RESPONSE_RECEIVED
+  CONFIRMED
+  OUT_OF_STOCK
+  UNKNOWN
+  EXPIRED
+}
+
+enum SupplierOfferStatus {
+  OPEN
+  EXPIRED
+  WITHDRAWN
+}
+
+enum QuoteStatus {
+  DRAFT
+  UNDER_REVIEW
+  SENT
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CANCELLED
+}
+
+enum EventVisibility {
+  CUSTOMER
+  INTERNAL
+}
+
+model User {
+  id                    String        @id @default(uuid())
+  displayName           String
+  role                  UserRole      @default(CUSTOMER)
+  status                AccountStatus @default(ACTIVE)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  customerProfile       CustomerProfile?
+  workshopMemberships   WorkshopMembership[]
+  vehicles              Vehicle[]
+  partRequests          PartRequest[] @relation("RequestOwner")
+  assignedRequests      PartRequest[] @relation("OperationsAssignee")
+  assignedReviews       PartRequest[] @relation("TechnicianAssignee")
+  fitmentReviews        FitmentReview[] @relation("ReviewAuthor")
+  attachments           PartRequestAttachment[] @relation("AttachmentUploader")
+  quotesCreated         Quote[]       @relation("QuoteCreator")
+  quotesApproved        Quote[]       @relation("QuoteApprover")
+  auditLogs             AuditLog[]    @relation("AuditActor")
+  statusEvents          StatusEvent[] @relation("StatusActor")
+  configurationsUpdated BusinessConfiguration[] @relation("ConfigurationUpdater")
+
+  @@index([role, status])
+}
+
+model CustomerProfile {
+  id                String            @id @default(uuid())
+  userId            String            @unique
+  customerType      CustomerType      @default(INDIVIDUAL)
+  contactEmail      String?
+  phone             String?
+  contactPreference ContactPreference @default(EMAIL)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WorkshopOrganization {
+  id          String               @id @default(uuid())
+  name        String
+  email       String?
+  phone       String?
+  address     String?
+  status      WorkshopStatus       @default(ACTIVE)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  memberships WorkshopMembership[]
+  vehicles    Vehicle[]
+  requests    PartRequest[]
+}
+
+model WorkshopMembership {
+  id          String                 @id @default(uuid())
+  userId      String
+  workshopId  String
+  role        WorkshopMembershipRole @default(MEMBER)
+  status      MembershipStatus       @default(PENDING)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workshop    WorkshopOrganization   @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workshopId])
+  @@index([workshopId, status])
+}
+
+model Vehicle {
+  id                 String                @id @default(uuid())
+  userId             String
+  workshopId         String?
+  brand              String
+  model              String
+  productionYear     Int
+  engineVariant      String?
+  transmissionVariant String?
+  vin                String?
+  notes              String?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  user               User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workshop           WorkshopOrganization? @relation(fields: [workshopId], references: [id], onDelete: SetNull)
+  requests           PartRequest[]
+
+  @@index([userId, createdAt])
+  @@index([workshopId])
+}
+
+model PartRequest {
+  id                    String                @id @default(uuid())
+  reference             String                @unique
+  userId                String
+  workshopId            String?
+  vehicleId             String?
+  assignedOperationsId  String?
+  assignedTechnicianId  String?
+  searchMethod          SearchEntryMethod
+  partNumber            String?
+  componentDescription  String
+  requestedCondition    ComponentCondition   @default(EITHER)
+  installationPosition  String?
+  customerNotes         String?
+  status                PartRequestStatus     @default(SUBMITTED)
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  user                  User                  @relation("RequestOwner", fields: [userId], references: [id])
+  workshop              WorkshopOrganization? @relation(fields: [workshopId], references: [id], onDelete: SetNull)
+  vehicle               Vehicle?              @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  assignedOperations    User?                 @relation("OperationsAssignee", fields: [assignedOperationsId], references: [id], onDelete: SetNull)
+  assignedTechnician    User?                 @relation("TechnicianAssignee", fields: [assignedTechnicianId], references: [id], onDelete: SetNull)
+  attachments           PartRequestAttachment[]
+  fitmentReviews        FitmentReview[]
+  supplierOffers        SupplierOffer[]
+  quotes                Quote[]
+  statusEvents          StatusEvent[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([assignedTechnicianId, status])
+  @@index([workshopId, status])
+}
+
+model PartRequestAttachment {
+  id              String                     @id @default(uuid())
+  requestId       String
+  uploadedById    String
+  storageKey      String                     @unique
+  originalName    String
+  mimeType        String
+  sizeBytes       Int
+  category        String
+  validationStatus AttachmentValidationStatus @default(PENDING)
+  createdAt       DateTime                   @default(now())
+  request         PartRequest                @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  uploadedBy      User                       @relation("AttachmentUploader", fields: [uploadedById], references: [id])
+
+  @@index([requestId, createdAt])
+}
+
+model FitmentReview {
+  id              String       @id @default(uuid())
+  requestId       String
+  reviewerId      String
+  revision        Int
+  status          ReviewStatus
+  evidenceSummary String
+  technicalNotes  String?
+  reviewedAt      DateTime     @default(now())
+  request         PartRequest  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  reviewer        User         @relation("ReviewAuthor", fields: [reviewerId], references: [id])
+
+  @@unique([requestId, revision])
+  @@index([reviewerId, reviewedAt])
+}
+
+model Supplier {
+  id              String                    @id @default(uuid())
+  name            String
+  country         String
+  website          String?
+  contactEmail    String?
+  contactPhone    String?
+  verification    SupplierVerificationStatus @default(UNVERIFIED)
+  internalNotes   String?
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  offers          SupplierOffer[]
+
+  @@index([verification, name])
+}
+
+model SupplierOffer {
+  id                       String                    @id @default(uuid())
+  supplierId               String
+  requestId                String
+  partReference            String
+  condition                ComponentCondition
+  quotedPrice              Decimal                   @db.Decimal(14, 2)
+  currency                 String
+  availability             SupplierAvailabilityStatus @default(NOT_CHECKED)
+  availabilitySource       String?
+  availabilityCheckedAt    DateTime?
+  shippingEstimate         Decimal?                  @db.Decimal(14, 2)
+  shippingCurrency         String?
+  evidenceReference        String?
+  internalNotes            String?
+  status                   SupplierOfferStatus       @default(OPEN)
+  createdAt                DateTime                  @default(now())
+  supplier                 Supplier                  @relation(fields: [supplierId], references: [id])
+  request                  PartRequest               @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+  @@index([supplierId, availability])
+}
+
+model Quote {
+  id                      String      @id @default(uuid())
+  reference               String      @unique
+  requestId               String
+  createdById             String
+  approvedById            String?
+  revision                Int
+  status                  QuoteStatus @default(UNDER_REVIEW)
+  currency                String
+  businessConfigurationVersion Int
+  isEstimate              Boolean     @default(true)
+  exchangeRateIdrPerUsd   Int
+  serviceFeeUsdCents      Int
+  itemPrice               Decimal     @db.Decimal(14, 2)
+  internationalShipping   Decimal     @db.Decimal(14, 2)
+  estimatedImportDuty     Decimal     @db.Decimal(14, 2)
+  domesticDelivery        Decimal     @db.Decimal(14, 2)
+  serviceFee              Decimal     @db.Decimal(14, 2)
+  total                   Decimal     @db.Decimal(14, 2)
+  validUntil              DateTime
+  createdAt               DateTime    @default(now())
+  sentAt                  DateTime?
+  approvedAt              DateTime?
+  request                 PartRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  createdBy               User        @relation("QuoteCreator", fields: [createdById], references: [id])
+  approvedBy              User?       @relation("QuoteApprover", fields: [approvedById], references: [id])
+  statusEvents            StatusEvent[]
+
+  @@unique([requestId, revision])
+  @@index([status, createdAt])
+  @@index([requestId, createdAt])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorId      String?
+  actorRole    String?
+  action       String
+  targetType   String
+  targetId     String?
+  outcome      String
+  details      String?
+  correlationId String?
+  createdAt    DateTime @default(now())
+  actor        User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId, createdAt])
+  @@index([action, createdAt])
+}
+
+model StatusEvent {
+  id             String          @id @default(uuid())
+  requestId      String?
+  quoteId        String?
+  actorId        String?
+  previousStatus String?
+  newStatus      String
+  visibility     EventVisibility @default(INTERNAL)
+  explanation    String?
+  createdAt      DateTime        @default(now())
+  request        PartRequest?    @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  quote          Quote?          @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  actor          User?           @relation("StatusActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([requestId, visibility, createdAt])
+  @@index([quoteId, createdAt])
+}
+
+model BusinessConfiguration {
+  id                    String   @id @default(uuid())
+  version               Int      @unique
+  currency              String
+  exchangeRateIdrPerUsd Int
+  serviceFeeUsdCents    Int
+  updatedById           String
+  createdAt             DateTime @default(now())
+  updatedBy             User     @relation("ConfigurationUpdater", fields: [updatedById], references: [id])
+
+  @@index([createdAt])
+}

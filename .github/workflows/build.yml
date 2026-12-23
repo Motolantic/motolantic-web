@@ -10,23 +10,37 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/motolantic_test?schema=public
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: motolantic_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d motolantic_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24.22.1
           cache: npm
+      - name: Install Wasp CLI
+        run: npm install --global @wasp.sh/wasp-cli@0.26.2
+      - run: wasp install
       - run: npm ci
-      - name: Verify Supabase build configuration
-        run: |
-          test -n "$NEXT_PUBLIC_SUPABASE_URL" || {
-            echo "::error::Set the NEXT_PUBLIC_SUPABASE_URL repository variable."
-            exit 1
-          }
-          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || {
-            echo "::error::Set the NEXT_PUBLIC_SUPABASE_ANON_KEY repository variable."
-            exit 1
-          }
-      - run: npm run build
+      - run: npm test
+      - name: Apply database migrations
+        run: wasp db migrate-dev --name ci
+      - run: wasp compile
+      - run: wasp build
+      - name: Bundle server
+        run: cd .wasp/out/server && npm run bundle
+      - name: Build client bundle
+        run: REACT_APP_API_URL=http://localhost:3001 npx vite build --config vite.config.ts
