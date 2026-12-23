@@ -4,7 +4,9 @@
   "preview_urls": false,
   {
   "assets": {
-    "directory": "./.wasp/out/web-app/build"
+    "directory": "./.wasp/out/web-app/build",
+    "not_found_handling": "single-page-application"
   }
 }
+
 
