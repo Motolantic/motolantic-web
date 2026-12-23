@@ -2,16 +2,16 @@
 @config "../../tailwind.config.ts";
 
 :root {
-  --bg-warm-white: #F5F7FA;
-  --text-navy: #10243A;
-  --accent-orange: #FF6B35;
+  --bg-warm-white: #f5f7fa;
+  --text-navy: #10243a;
+  --accent-orange: #ff6b35;
   --muted-steel: #667085;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #F5F7FA;
-  color: #10243A;
+  background-color: #f5f7fa;
+  color: #10243a;
 }
 
 body {
@@ -30,7 +30,9 @@ body {
   font-size: 0.875rem;
   line-height: 1.25rem;
   outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .account-input:focus {
@@ -49,7 +51,9 @@ body {
   color: #fff;
   font-size: 0.875rem;
   font-weight: 700;
-  transition: background-color 150ms ease, opacity 150ms ease;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
 }
 
 .account-primary-button:hover {
@@ -60,78 +64,6 @@ body {
   cursor: not-allowed;
   opacity: 0.55;
 }
-
-.maintenance-grid {
-  background-image:
-    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: linear-gradient(to bottom, black, transparent 92%);
-}
-
-.maintenance-status-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 9999px;
-  background: #fbbf24;
-  box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7);
-  animation: maintenance-pulse 1.8s ease-out infinite;
-}
-
-.maintenance-gear-card {
-  background:
-    radial-gradient(circle at center, rgba(0, 210, 255, 0.06), transparent 58%);
-  box-shadow:
-    inset 0 0 40px rgba(255, 255, 255, 0.02),
-    0 24px 60px rgba(0, 0, 0, 0.22);
-}
-
-.maintenance-gear {
-  filter: drop-shadow(0 12px 18px rgba(255, 107, 53, 0.18));
-  animation: maintenance-spin 9s linear infinite;
-}
-
-.maintenance-orbit {
-  animation: maintenance-spin 18s linear infinite reverse;
-}
-
-.maintenance-marquee {
-  overflow: hidden;
-}
-
-.maintenance-marquee-track {
-  animation: maintenance-marquee 18s linear infinite;
-}
-
-.maintenance-marquee-item {
-  min-height: 1.5rem;
-  white-space: nowrap;
-}
-
-@keyframes maintenance-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes maintenance-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(251, 191, 36, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
-  }
-}
-
-@keyframes maintenance-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 
 @media (prefers-reduced-motion: reduce) {
   html,
