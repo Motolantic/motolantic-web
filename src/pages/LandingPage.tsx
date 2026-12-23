@@ -1,16 +1,29 @@
 "use client";
 
-import { Settings, ShieldCheck, Wrench } from "lucide-react";
+import { useState } from "react";
+import type { UserRole } from "@/types/motolantic";
+import { PRIORITY_CATEGORIES, PRIORITY_VEHICLES } from "@/data/motolantic-data";
+import HeroSearch from "@/components/HeroSearch";
+import OrderLabPrototype from "@/components/OrderLabPrototype";
+import RoleWorkspace from "@/components/RoleWorkspace";
 import Footer from "@/components/Footer";
 import LogoPrecision from "@/components/LogoPrecision";
 import MotionScene from "@/components/MotionScene";
-
-const maintenanceLabels = [
-  "SEDANG DALAM PEMELIHARAAN",
-  "UNDER MAINTENANCE",
-];
+import { CarFront, Layers, ShieldCheck, Wrench } from "lucide-react";
 
 export default function MotolanticHomePage() {
+  const [activeRole, setActiveRole] = useState<UserRole>("pelanggan");
+  const [customRequestNote, setCustomRequestNote] = useState<string | null>(
+    null,
+  );
+
+  const handleTriggerOrderLab = (summary: string) => {
+    setCustomRequestNote(summary);
+    document.getElementById("simulasi-order")?.scrollIntoView({
+      behavior: "smooth",
+    });
+  };
+
   return (
     <MotionScene>
       <div id="top" className="min-h-screen flex flex-col">
@@ -35,78 +48,113 @@ export default function MotolanticHomePage() {
               >
                 Buat akun
               </a>
-              <div className="hidden items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-200 lg:flex">
-                <span className="maintenance-status-dot" aria-hidden="true" />
-                Pemeliharaan Aktif
-              </div>
             </div>
           </div>
+          <nav className="mx-auto hidden max-w-7xl gap-6 px-4 pb-3 text-xs font-semibold text-slate-300 sm:flex sm:px-6 lg:px-8">
+            <a href="#cari-sparepart" className="hover:text-white">
+              Cari Sparepart
+            </a>
+            <a href="#simulasi-order" className="hover:text-white">
+              Simulasi Order
+            </a>
+            <a href="#fokus-kendaraan" className="hover:text-white">
+              Fokus Kendaraan
+            </a>
+            <a href="#portal-peran" className="hover:text-white">
+              Portal Peran
+            </a>
+            <a href="#tentang-kami" className="hover:text-white">
+              Tentang Kami
+            </a>
+          </nav>
         </header>
 
         <main className="flex-grow">
-          <section
-            data-motion="hero"
-            className="relative isolate overflow-hidden border-b border-slate-800 bg-motolantic-navy px-4 py-16 sm:px-6 sm:py-24"
-          >
-            <div className="maintenance-grid absolute inset-0 -z-10 opacity-30" />
-            <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_0.82fr]">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-motolantic-orange/50 bg-motolantic-orange/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-orange-200">
-                  <Wrench className="h-3.5 w-3.5" />
-                  Status Sistem
-                </div>
-                <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-6xl">
-                  Kami sedang menyempurnakan layanan.
-                </h1>
-                <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
-                  Situs Motolantic sementara dalam pemeliharaan.
-                  Kami akan kembali setelah peningkatan sistem selesai.
-                </p>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <div className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/60 px-4 py-3 text-sm font-semibold text-slate-100">
-                    <ShieldCheck className="h-4 w-4 text-motolantic-orange" />
-                    Profil perusahaan tetap tersedia
-                  </div>
-                </div>
-              </div>
+          <HeroSearch onTriggerOrderLab={handleTriggerOrderLab} />
+          <OrderLabPrototype customRequestNote={customRequestNote} />
 
-              <div
-                className="maintenance-gear-card relative mx-auto flex aspect-square w-full max-w-[390px] items-center justify-center rounded-full border border-slate-700/80"
-                aria-label="Animasi pemeliharaan sistem"
-              >
-                <div className="maintenance-orbit absolute inset-[9%] rounded-full border border-dashed border-cyan-300/40" />
-                <div className="absolute inset-[20%] rounded-full bg-motolantic-navyDark shadow-[0_0_80px_rgba(0,210,255,0.12)]" />
-                <Settings
-                  aria-hidden="true"
-                  className="maintenance-gear relative h-28 w-28 text-motolantic-orange sm:h-36 sm:w-36"
-                  strokeWidth={1.35}
-                />
-                <span className="absolute bottom-[18%] rounded-full border border-slate-600 bg-motolantic-navy px-4 py-2 text-xs font-black tracking-[0.22em] text-white">
-                  UNDER
+          <section
+            id="fokus-kendaraan"
+            data-motion="reveal"
+            className="border-b border-slate-200 bg-motolantic-warmWhite py-16"
+          >
+            <div className="mx-auto max-w-7xl space-y-10 px-4 sm:px-6 lg:px-8">
+              <div className="max-w-3xl">
+                <span className="text-xs font-bold uppercase tracking-widest text-motolantic-orange">
+                  Disiplin Ruang Lingkup Awal
                 </span>
+                <h2 className="mt-1 text-2xl font-extrabold text-motolantic-navy sm:text-3xl">
+                  Kelompok Produk Prioritas & Fokus Kendaraan
+                </h2>
+                <p className="mt-1 text-sm text-motolantic-steel">
+                  Motolantic memulai dari kebutuhan nyata bengkel independen dan
+                  pemilik mobil tanpa membuka seluruh kategori sekaligus atau
+                  menyimpan stok spekulatif.
+                </p>
+              </div>
+              <div data-motion="stagger" className="grid gap-5 md:grid-cols-3">
+                {PRIORITY_CATEGORIES.map((category) => (
+                  <article
+                    key={category.title}
+                    data-motion-item
+                    className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                  >
+                    <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-motolantic-navy text-motolantic-orange">
+                      <Layers className="h-5 w-5" />
+                    </div>
+                    <h3 className="text-base font-extrabold text-motolantic-navy">
+                      {category.title}
+                    </h3>
+                    <p className="text-xs font-semibold text-motolantic-orange">
+                      Contoh: {category.examples}
+                    </p>
+                    <p className="text-xs leading-relaxed text-motolantic-steel">
+                      {category.verificationFocus}
+                    </p>
+                  </article>
+                ))}
+              </div>
+              <div data-motion="stagger" className="grid gap-5 md:grid-cols-3">
+                {PRIORITY_VEHICLES.map((vehicle) => (
+                  <article
+                    key={vehicle.brand}
+                    data-motion-item
+                    className="space-y-3 rounded-2xl bg-motolantic-navy p-6 text-white"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg font-extrabold">
+                        {vehicle.brand}
+                      </span>
+                      <CarFront className="h-5 w-5 text-cyan-400" />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {vehicle.models.map((model) => (
+                        <span
+                          key={model}
+                          className="rounded-full border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-100"
+                        >
+                          {model}
+                        </span>
+                      ))}
+                    </div>
+                    {vehicle.evNotice && (
+                      <p className="rounded-lg border border-amber-500/30 bg-amber-950/60 p-2.5 text-[11px] leading-relaxed text-amber-200">
+                        {vehicle.evNotice}
+                      </p>
+                    )}
+                  </article>
+                ))}
               </div>
             </div>
           </section>
 
-          <div className="maintenance-marquee border-b border-motolantic-orange/40 bg-motolantic-orange py-3" aria-label="Status pemeliharaan berulang">
-            <div className="maintenance-marquee-track flex w-max">
-              {[0, 1].map((copy) => (
-                <div key={copy} className="flex items-center" aria-hidden={copy === 1}>
-                  {Array.from({ length: 6 }).map((_, index) => (
-                    <span
-                      key={`${copy}-${index}`}
-                      className="maintenance-marquee-item flex items-center gap-5 px-5 text-sm font-black tracking-[0.14em] text-white"
-                    >
-                      {maintenanceLabels[index % maintenanceLabels.length]}
-                      <span className="text-motolantic-navy">◆</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
+          <RoleWorkspace activeRole={activeRole} onSelectRole={setActiveRole} />
 
-          <section id="tentang-kami" data-motion="reveal" className="bg-white py-16 sm:py-20">
+          <section
+            id="tentang-kami"
+            data-motion="reveal"
+            className="bg-white py-16 sm:py-20"
+          >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="mb-10 max-w-3xl">
                 <span className="text-xs font-bold uppercase tracking-widest text-motolantic-orange">
@@ -120,24 +168,36 @@ export default function MotolanticHomePage() {
               <div className="grid items-start gap-6 lg:grid-cols-12">
                 <div className="space-y-5 lg:col-span-7">
                   <p className="text-base leading-7 text-motolantic-steel">
-                    Motolantic adalah startup Indonesia yang mengembangkan layanan
-                    pencarian dan pengadaan suku cadang otomotif dengan menggabungkan
-                    keahlian bengkel dan teknologi digital. Didirikan sebagai gagasan
-                    usaha oleh{" "}
+                    Motolantic adalah startup Indonesia yang mengembangkan
+                    layanan pencarian dan pengadaan suku cadang otomotif dengan
+                    menggabungkan keahlian bengkel dan teknologi digital.
+                    Didirikan sebagai gagasan usaha oleh{" "}
                     <strong className="text-motolantic-navy">
                       Tydi Humaini (Ted/Tedy)
                     </strong>
                     , seorang mekanik mobil berpengalaman, Motolantic berfokus
                     membantu bengkel independen dan pemilik kendaraan memahami
-                    komponen yang dibutuhkan, menelusuri pilihan sumber global, dan
-                    merencanakan pemesanan dengan informasi yang jelas.
+                    komponen yang dibutuhkan, menelusuri pilihan sumber global,
+                    dan merencanakan pemesanan dengan informasi yang jelas.
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {[
-                      ["Kejelasan Komponen", "Menentukan kebutuhan berdasarkan diagnosis yang terverifikasi."],
-                      ["Kejelasan Kecocokan", "Memeriksa nomor part, varian, dan posisi pemasangan."],
-                      ["Kejelasan Sumber", "Mencatat pemasok, kondisi barang, dan konfirmasi stok."],
-                      ["Kejelasan Transaksi", "Menetapkan rincian biaya dan tindak lanjut pesanan."],
+                      [
+                        "Kejelasan Komponen",
+                        "Menentukan kebutuhan berdasarkan diagnosis yang terverifikasi.",
+                      ],
+                      [
+                        "Kejelasan Kecocokan",
+                        "Memeriksa nomor part, varian, dan posisi pemasangan.",
+                      ],
+                      [
+                        "Kejelasan Sumber",
+                        "Mencatat pemasok, kondisi barang, dan konfirmasi stok.",
+                      ],
+                      [
+                        "Kejelasan Transaksi",
+                        "Menetapkan rincian biaya dan tindak lanjut pesanan.",
+                      ],
                     ].map(([title, detail]) => (
                       <div
                         key={title}
@@ -169,10 +229,10 @@ export default function MotolanticHomePage() {
                     </div>
                   </div>
                   <p className="mt-5 text-sm leading-6 text-slate-300">
-                    Pengalaman praktis sebagai mekanik mobil menjadi dasar layanan
-                    Motolantic: membaca foto part lama, membedakan varian mesin,
-                    memeriksa sisi pemasangan, dan menanyakan data tambahan sebelum
-                    komponen dinyatakan sesuai.
+                    Pengalaman praktis sebagai mekanik mobil menjadi dasar
+                    layanan Motolantic: membaca foto part lama, membedakan
+                    varian mesin, memeriksa sisi pemasangan, dan menanyakan data
+                    tambahan sebelum komponen dinyatakan sesuai.
                   </p>
                   <div className="mt-6 border-t border-slate-700 pt-5">
                     <p className="text-sm leading-6 text-slate-200">
