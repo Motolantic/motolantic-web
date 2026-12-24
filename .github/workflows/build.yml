@@ -13,6 +13,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/motolantic_test?schema=public
     services:
@@ -48,3 +51,6 @@ jobs:
         run: cd .wasp/out/server && npm run bundle
       - name: Build client bundle
         run: REACT_APP_API_URL=http://localhost:3001 npx vite build --config vite.config.ts
+      - name: FlyCI Wingman
+        uses: fly-ci/wingman-action@v1
+        if: failure()
