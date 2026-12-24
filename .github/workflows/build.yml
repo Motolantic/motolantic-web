@@ -16,6 +16,8 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      contents: read
+      packages: write
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/motolantic_test?schema=public
     services:
@@ -34,6 +36,12 @@ jobs:
           --health-retries 5
     steps:
       - uses: actions/checkout@v4
+      - name: Docker Login
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.1
