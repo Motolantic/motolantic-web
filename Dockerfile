@@ -1,45 +1,34 @@
-# Stage 1: Build the Application
-# We use node:22 as the base for building and installing dependencies.
-FROM node:22 AS build
+FROM node:24.22.1 AS build
 
-# Set the working directory inside the container
-WORKDIR /usr/src/app
+WORKDIR /app
 
-# Copy package.json and package-lock.json first to leverage Docker caching.
-# If these files don't change, subsequent builds can skip 'npm install'.
-COPY package*.json ./
-COPY tsconfig.json ./
+# Build-time placeholder for Prisma/Wasp; the static client does not connect to it.
+ENV DATABASE_URL=postgresql://postgres:postgres@localhost:5432/motolantic_build?schema=public
 
-# Install dependencies including TypeScript
-RUN npm install
-RUN npm install --save-dev typescript @types/node
-
-# Copy the rest of the application source code
 COPY . .
 
-# Build TypeScript
-RUN npm run build || npx tsc
+RUN npm install --global @wasp.sh/wasp-cli@0.26.2 \
+    && wasp install \
+    && npm ci \
+    && wasp compile \
+    && wasp build \
+    && REACT_APP_API_URL=https://api.motolantic.site npx vite build --config vite.config.ts
 
-# Stage 2: Create the Final Production Image
-# We use node:22-slim as a minimal runtime image.
-FROM node:22-slim
+FROM nginx:alpine
 
-# Set the working directory
-WORKDIR /usr/src/app
+COPY --from=build /app/.wasp/out/web-app/build/ /usr/share/nginx/html/
 
-# Copy only production dependencies
-COPY --from=build /usr/src/app/package*.json ./
-RUN npm install --only=production
+RUN printf '%s\n' \
+    'server {' \
+    '  listen 8080;' \
+    '  server_name _;' \
+    '  root /usr/share/nginx/html;' \
+    '  index index.html;' \
+    '  location / {' \
+    '    try_files $uri $uri/ /index.html;' \
+    '  }' \
+    '}' > /etc/nginx/conf.d/default.conf
 
-# Copy the built application files from the 'build' stage
-COPY --from=build /usr/src/app/dist ./dist
+EXPOSE 8080
 
-# Expose the port your app runs on
-ENV PORT=8080
-EXPOSE $PORT
-
-# Run the application using the non-root user (recommended for security)
-USER node
-
-# Define the command to start your application
-CMD [ "node", "dist/index.js" ]
+CMD ["nginx", "-g", "daemon off;"]
