@@ -69,10 +69,11 @@ operations and queries are in `src/server/operations.ts` and
 `src/server/queries.ts`. The UI is not a trusted source for roles, ownership,
 prices, or status transitions.
 
-The old Wrangler files targeted the previous Next.js static export and have
-been removed. Production deployment is intentionally unconfigured: the Wasp
-Node server and the generated client must be deployed compatibly, and no
-production hosting provider or database has been selected.
+The public client is served at `https://motolantic.site`. The Wasp Node server
+is intended to run on Fly.io at `https://api.motolantic.site`, with the client,
+server, and PostgreSQL database deployed as separate Fly apps. The server
+hostname is not live until the Fly apps are created and its DNS records and
+certificate are configured.
 
 ## Requirements
 
@@ -119,6 +120,45 @@ testing; alternatively, change the Wasp email provider to `Dummy` during
 development only. Wasp logs Dummy emails to the console and does not allow that
 provider in production. To connect a separately managed database, set
 `DATABASE_URL` in the environment running Wasp. Never commit credentials.
+
+## Production deployment
+
+The Fly.io deployment uses `motolantic-web-client`, `motolantic-web-server`,
+and `motolantic-web-db` in the Singapore (`sin`) region. Fly.io requires an
+account with billing enabled. After installing `flyctl` and signing in with
+`fly auth login`, launch the apps from this repository:
+
+```bash
+npx --yes @wasp.sh/wasp-cli@0.26.2 deploy fly launch motolantic-web sin \
+  --custom-server-url https://api.motolantic.site
+```
+
+Wasp creates `fly-client.toml` and `fly-server.toml`. Keep these generated
+deployment configs in version control. Add a certificate for the server
+hostname and follow Fly's output to create the DNS records:
+
+```bash
+npx --yes @wasp.sh/wasp-cli@0.26.2 deploy fly cmd \
+  --context server certs create api.motolantic.site
+```
+
+Create the returned records for `api.motolantic.site` in Cloudflare as
+**DNS-only** records (not proxied). Set the app's client origin for Wasp's CORS
+checks and provide the required SMTP credentials as Fly server secrets:
+
+```bash
+npx --yes @wasp.sh/wasp-cli@0.26.2 deploy fly cmd \
+  --context server secrets set WASP_WEB_CLIENT_URL=https://motolantic.site
+npx --yes @wasp.sh/wasp-cli@0.26.2 deploy fly cmd \
+  --context server secrets set SMTP_HOST='your-smtp-host' SMTP_PORT='587' \
+  SMTP_USERNAME='your-smtp-username' SMTP_PASSWORD='your-smtp-password'
+```
+
+Once the initial launch, certificate, DNS, and secrets are configured, deploy
+updates with `npm run deploy:fly`. The client build defaults to
+`https://api.motolantic.site`; override `REACT_APP_API_URL` when building for
+another environment. Fly app creation and database provisioning can incur
+charges.
 
 Run focused tests and production checks with:
 
