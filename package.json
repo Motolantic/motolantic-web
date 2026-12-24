@@ -10,7 +10,8 @@
   ],
   "description": "Motolantic Wasp application",
   "scripts": {
-    "build": "npx --yes @wasp.sh/wasp-cli@0.26.2 install && npx --yes @wasp.sh/wasp-cli@0.26.2 build && REACT_APP_API_URL=https://motolantic.site npx vite build --config vite.config.ts",
+    "build": "npx --yes @wasp.sh/wasp-cli@0.26.2 install && npx --yes @wasp.sh/wasp-cli@0.26.2 build && REACT_APP_API_URL=${REACT_APP_API_URL:-https://api.motolantic.site} npx vite build --config vite.config.ts",
+    "deploy:fly": "REACT_APP_API_URL=https://api.motolantic.site npx --yes @wasp.sh/wasp-cli@0.26.2 deploy fly deploy --custom-server-url https://api.motolantic.site",
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
