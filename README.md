@@ -129,8 +129,7 @@ account with billing enabled. After installing `flyctl` and signing in with
 `fly auth login`, launch the apps from this repository:
 
 ```bash
-npx --yes @wasp.sh/wasp-cli@0.26.2 deploy fly launch motolantic-web sin \
-  --custom-server-url https://api.motolantic.site
+npm run launch:fly
 ```
 
 Wasp creates `fly-client.toml` and `fly-server.toml`. Keep these generated
@@ -159,6 +158,10 @@ updates with `npm run deploy:fly`. The client build defaults to
 `https://api.motolantic.site`; override `REACT_APP_API_URL` when building for
 another environment. Fly app creation and database provisioning can incur
 charges.
+
+The GitHub Actions workflow deploys to Fly after a successful build on pushes
+to `main`. Add a repository Actions secret named `FLY_API_TOKEN` with Fly.io
+permissions to deploy the client and server apps; do not commit the token.
 
 Run focused tests and production checks with:
 
