@@ -16,7 +16,6 @@ jobs:
     permissions:
       id-token: write
       contents: read
-      contents: read
       packages: write
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/motolantic_test?schema=public
